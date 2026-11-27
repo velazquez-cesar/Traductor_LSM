@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LSM | Traductor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#" data-page="inicio">
+      <span class="brand-icon">🤟</span>
+      <span>LSM<span class="brand-dot">.</span></span>
+    </a>
+
+    <p class="nav-label">MENÚ PRINCIPAL</p>
+
+    <nav class="nav">
+      <a class="nav-link active" href="#" data-page="inicio"><span>⌂</span> Inicio</a>
+      <a class="nav-link" href="#" data-page="historial"><span>◷</span> Historial</a>
+      <a class="nav-link" href="#" data-page="configuracion"><span>⚙</span> Configuración</a>
+      <a class="nav-link" href="#" data-page="acerca"><span>ⓘ</span> Acerca de</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <span class="status-dot"></span>
+      <div>
+        <strong>Prototipo en desarrollo</strong>
+        <small>Reconocimiento local</small>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">TRADUCTOR DE LENGUA DE SEÑAS</p>
+        <h1 id="page-title">Inicio</h1>
+      </div>
+      <span class="version-badge">PROTOTIPO · 2026</span>
+    </header>
+
+    <!-- INICIO -->
+    <section class="page active" id="pagina-inicio">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="hero-tag">COMUNICACIÓN SIN BARRERAS</span>
+          <h2>Las manos también<br>tienen una <span>voz.</span></h2>
+          <p>Una interfaz experimental para reconocer señas mediante visión por computadora.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">🤟</div>
+      </section>
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">RECONOCIMIENTO EN TIEMPO REAL</p>
+          <h2>Traductor LSM</h2>
+        </div>
+        <span class="live-pill"><span class="status-dot"></span> LOCAL</span>
+      </div>
+
+      <div class="translator-grid">
+        <!-- CÁMARA -->
+        <section class="panel camera-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="panel-icon">◉</span>
+              <div>
+                <h3>Cámara</h3>
+                <p>Coloca tu mano dentro del encuadre</p>
+              </div>
+            </div>
+            <span id="camera-badge" class="small-badge">DETENIDA</span>
+          </div>
+
+          <div class="camera-box" id="camera-box">
+            <div id="camera-placeholder" class="camera-placeholder">
+              <div class="camera-symbol">⌁</div>
+              <strong>Cámara desactivada</strong>
+              <p>Inicia la cámara para comenzar el reconocimiento.</p>
+            </div>
+            <img id="camera-image" alt="Vista de la cámara para reconocimiento LSM">
+          </div>
+
+          <div class="camera-footer">
+            <p>
+              <span class="status-dot" id="camera-dot"></span>
+              <span id="estado-camara">Cámara detenida</span>
+            </p>
+
+            <div class="camera-buttons">
+              <button id="btn-iniciar" class="button primary" type="button" onclick="iniciarCamara()">
+                ▶ Iniciar cámara
+              </button>
+              <button id="btn-detener" class="button secondary" type="button" onclick="detenerCamara()" disabled>
+                ■ Detener
+              </button>
+            </div>
+          </div>
+
+          <p class="privacy-note">La cámara se procesa localmente en esta computadora.</p>
+        </section>
+
+        <!-- RESULTADOS -->
+        <section class="panel result-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="panel-icon">✧</span>
+              <div>
+                <h3>Seña reconocida</h3>
+                <p>Resultado del modelo de clasificación</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-box">
+            <span class="result-label">PREDICCIÓN ACTUAL</span>
+            <div id="translation" class="translation">Esperando una seña…</div>
+            <p id="confidence" class="confidence">Confianza: —</p>
+            <div class="confidence-track">
+              <span id="confidence-bar"></span>
+            </div>
+            <p id="result-state" class="result-state">Inicia la cámara para comenzar.</p>
+          </div>
+
+          <div class="info-card">
+            <span class="info-icon">ⓘ</span>
+            <p>Al detener la cámara, Qwen3:4b redactará una frase en español a partir de las señas detectadas. Verás la secuencia original y podrás copiar el resultado.</p>
+          </div>
+
+          <section class="phrase-player" aria-labelledby="phrase-player-title">
+            <div class="phrase-player-heading">
+              <span class="panel-icon" aria-hidden="true">▶</span>
+              <div>
+                <h3 id="phrase-player-title">Reproducir frase en LSM</h3>
+                <p>Verás un video por cada palabra disponible.</p>
+              </div>
+            </div>
+
+            <form id="phrase-form" class="phrase-form">
+              <label class="sr-only" for="phrase-input">Frase para reproducir en LSM</label>
+              <input
+                id="phrase-input"
+                type="text"
+                maxlength="300"
+                placeholder="Escribe una frase…"
+                autocomplete="off"
+                required
+              >
+              <button id="btn-reproducir-frase" class="button primary" type="submit">
+                ▶ Reproducir
+              </button>
+            </form>
+
+            <p id="phrase-status" class="phrase-status" aria-live="polite">
+              Escribe una frase para ver las señas disponibles.
+            </p>
+
+            <div id="phrase-player-area" class="phrase-player-area" hidden>
+              <div class="phrase-video-heading">
+                <strong id="phrase-current-word"></strong>
+                <span id="phrase-progress"></span>
+              </div>
+              <video id="phrase-video" controls playsinline preload="metadata"></video>
+              <p id="phrase-missing" class="phrase-missing" hidden></p>
+              <button id="btn-detener-frase" class="button secondary" type="button">
+                ■ Detener reproducción
+              </button>
+            </div>
+          </section>
+
+          <div class="manual-test">
+            <h4>Prueba visual de texto</h4>
+            <form action="{{ url_for('prueba_manual') }}" method="post">
+              <input
+                type="text"
+                name="sena"
+                placeholder="Escribe un texto de prueba…"
+                value="{{ texto_manual|default('') }}"
+              >
+              <button class="button secondary" type="submit">Mostrar</button>
+            </form>
+
+            {% if texto_manual %}
+              <p class="manual-output">
+                Texto introducido: <strong>{{ texto_manual }}</strong>
+              </p>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+
+      <div class="bottom-note">
+        <span>✦</span>
+        <p><strong>Consejo:</strong> usa buena iluminación y mantén la mano izquierda visible para mejorar la detección.</p>
+      </div>
+    </section>
+
+    <!-- HISTORIAL -->
+    <section class="page" id="pagina-historial">
+      <div class="page-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ACTIVIDAD RECIENTE</p>
+            <h2>Historial de reconocimientos</h2>
+          </div>
+          <button class="button secondary" type="button" onclick="limpiarHistorial()">
+            Limpiar historial
+          </button>
+        </div>
+
+        <p class="muted">Las predicciones y las interpretaciones se guardan en el almacenamiento local de este navegador.</p>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- CONFIGURACIÓN -->
+    <section class="page" id="pagina-configuracion">
+      <div class="page-card">
+        <p class="eyebrow">PREFERENCIAS</p>
+        <h2>Configuración</h2>
+
+        <div class="setting-row">
+          <div>
+            <strong>Modelo de reconocimiento</strong>
+            <p>clasificador_lsm.keras</p>
+          </div>
+          <span class="setting-tag">LOCAL</span>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Modelo de interpretación</strong>
+            <p>Qwen3:4b mediante Ollama</p>
+          </div>
+          <span class="setting-tag">LOCAL</span>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Entrada de cámara</strong>
+            <p>Cámara predeterminada del sistema (índice 0)</p>
+          </div>
+          <span class="setting-tag">ÍNDICE 0</span>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Umbral de confianza</strong>
+            <p>Predicción mostrada a partir de 65 % de confianza.</p>
+          </div>
+          <span class="setting-tag">65 %</span>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Estado del proyecto</strong>
+            <p>Prototipo de reconocimiento en desarrollo.</p>
+          </div>
+          <span class="setting-tag">BETA</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACERCA DEL PROYECTO -->
+    <section class="page" id="pagina-acerca">
+      <div class="page-card about-card">
+        <div class="about-logo">🤟</div>
+        <p class="eyebrow">ACERCA DEL PROYECTO</p>
+        <h2>Traductor LSM</h2>
+        <p>Prototipo académico para explorar el reconocimiento de señas mediante una cámara, MediaPipe y un modelo de clasificación LSTM.</p>
+
+        <div class="about-grid">
+          <div>
+            <span>01</span>
+            <strong>Visión por computadora</strong>
+            <p>Detección de puntos de referencia de la mano.</p>
+          </div>
+          <div>
+            <span>02</span>
+            <strong>Aprendizaje automático</strong>
+            <p>Clasificación con un modelo previamente entrenado.</p>
+          </div>
+          <div>
+            <span>03</span>
+            <strong>Interpretación local</strong>
+            <p>Uso experimental de Qwen para interpretar secuencias reconocidas.</p>
+          </div>
+        </div>
+
+        <p class="disclaimer">Este prototipo no sustituye la interpretación profesional ni cubre necesariamente toda la gramática de la LSM.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>LSM. · Prototipo académico</span>
+      <span>Reconocimiento experimental · 2026</span>
+    </footer>
+  </main>
+
+  <!-- MODAL DE INTERPRETACIÓN -->
+  <div
+    id="modalResultadoLSM"
+    class="modal-lsm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloModalLSM"
+    aria-hidden="true"
+  >
+    <div class="modal-lsm-contenido">
+      <div class="modal-lsm-cabecera">
+        <div>
+          <p class="eyebrow">RESULTADO DE LA SESIÓN</p>
+          <h2 id="tituloModalLSM">Interpretación LSM</h2>
+        </div>
+
+        <button
+          class="modal-lsm-cerrar"
+          type="button"
+          onclick="cerrarModalLSM()"
+          aria-label="Cerrar ventana"
+        >×</button>
+      </div>
+
+      <div class="modal-lsm-etiqueta">Detecciones originales</div>
+      <div id="secuenciaResultadoLSM" class="modal-lsm-texto">—</div>
+
+      <div class="modal-lsm-etiqueta modal-lsm-etiqueta-resultado">
+        Secuencia limpia enviada a Qwen
+      </div>
+      <div id="secuenciaLimpiaResultadoLSM" class="modal-lsm-texto">—</div>
+
+      <div class="modal-lsm-etiqueta modal-lsm-etiqueta-resultado">
+        Frase reconstruida con Qwen3:4b
+      </div>
+      <div id="fraseResultadoLSM" class="modal-lsm-texto modal-lsm-frase" aria-live="polite">—</div>
+
+      <p id="estadoResultadoLSM" class="modal-lsm-estado" aria-live="polite"></p>
+
+      <p class="modal-lsm-nota">
+        Qwen usa el conjunto de detecciones para corregir posibles letras o señas extra y reconstruir el mensaje probable. La traducción es experimental; revisa la secuencia original si el resultado no coincide.
+      </p>
+
+      <div class="modal-lsm-acciones">
+        <button
+          id="btnReproducirResultado"
+          class="modal-lsm-boton"
+          type="button"
+          onclick="reproducirFraseInterpretada()"
+          disabled
+        >▶ Reproducir en LSM</button>
+
+        <button
+          id="btnCerrarResultado"
+          class="modal-lsm-boton-secundario"
+          type="button"
+          onclick="cerrarModalLSM()"
+        >Cerrar resultado</button>
+
+        <button
+          id="btnCopiarResultado"
+          class="modal-lsm-boton-secundario"
+          type="button"
+          onclick="copiarFraseLSM()"
+          disabled
+        >Copiar frase</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+"use strict";
+
+// ========================================
+// ESTADO GENERAL
+// ========================================
+
+const pageTitles = {
+  inicio: "Inicio",
+  historial: "Historial",
+  configuracion: "Configuración",
+  acerca: "Acerca de"
+};
+
+let historial = [];
+
+try {
+  const guardado = JSON.parse(localStorage.getItem("lsmHistorial") || "[]");
+  historial = Array.isArray(guardado) ? guardado : [];
+} catch (_) {
+  historial = [];
+}
+
+let ultimaGuardada = "";
+let polling = null;
+let solicitudDetencionEnCurso = false;
+let ultimaFraseInterpretada = "";
+let colaVideosFrase = [];
+let indiceVideoFrase = -1;
+let solicitudReproduccionFrase = 0;
+
+const $ = id => document.getElementById(id);
+
+
+// ========================================
+// NAVEGACIÓN
+// ========================================
+
+document.querySelectorAll("[data-page]").forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    mostrarPagina(link.dataset.page);
+  });
+});
+
+function mostrarPagina(nombre) {
+  document.querySelectorAll(".page").forEach(pagina => {
+    pagina.classList.remove("active");
+  });
+
+  const pagina = $("pagina-" + nombre);
+  if (pagina) pagina.classList.add("active");
+
+  document.querySelectorAll(".nav-link").forEach(link => {
+    link.classList.toggle("active", link.dataset.page === nombre);
+  });
+
+  $("page-title").textContent = pageTitles[nombre] || "Inicio";
+
+  if (nombre === "historial") renderizarHistorial();
+}
+
+
+// ========================================
+// INICIAR CÁMARA
+// ========================================
+
+async function iniciarCamara() {
+  if (solicitudDetencionEnCurso) return;
+
+  const botonIniciar = $("btn-iniciar");
+  const botonDetener = $("btn-detener");
+
+  botonIniciar.disabled = true;
+  botonDetener.disabled = true;
+
+  $("estado-camara").textContent = "Iniciando cámara…";
+  $("result-state").textContent = "Conectando con el modelo…";
+  $("camera-badge").textContent = "INICIANDO";
+
+  try {
+    const respuesta = await fetch("/api/iniciar", {
+      method: "POST",
+      cache: "no-store"
+    });
+
+    const datos = await respuesta.json();
+
+    if (!respuesta.ok || !datos.ok) {
+      throw new Error(datos.mensaje || "No se pudo iniciar la cámara.");
+    }
+
+    $("camera-image").src = "/video?t=" + Date.now();
+    $("camera-image").style.display = "block";
+    $("camera-placeholder").style.display = "none";
+
+    botonDetener.disabled = false;
+
+    $("camera-badge").textContent = "ACTIVA";
+    $("estado-camara").textContent = "Cámara activa";
+    $("result-state").textContent = "Esperando una seña…";
+
+    $("camera-box").classList.add("is-live");
+    $("camera-dot").classList.add("active-dot");
+
+    ultimaGuardada = "";
+
+    if (!polling) {
+      polling = setInterval(actualizarEstado, 400);
+    }
+  } catch (error) {
+    $("estado-camara").textContent = error.message;
+    $("result-state").textContent = error.message;
+    $("camera-badge").textContent = "ERROR";
+
+    botonIniciar.disabled = false;
+    botonDetener.disabled = true;
+  }
+}
+
+
+// ========================================
+// DETENER CÁMARA E INTERPRETAR CON QWEN
+// ========================================
+
+async function detenerCamara() {
+  if (solicitudDetencionEnCurso) return;
+
+  solicitudDetencionEnCurso = true;
+
+  $("btn-detener").disabled = true;
+  $("btn-iniciar").disabled = true;
+
+  $("estado-camara").textContent = "Deteniendo cámara…";
+  $("result-state").textContent = "Preparando interpretación…";
+
+  abrirModalLSM();
+
+  $("secuenciaResultadoLSM").textContent = "Recuperando señas…";
+  $("secuenciaLimpiaResultadoLSM").textContent = "Limpiando detecciones…";
+  $("fraseResultadoLSM").textContent = "Reconstruyendo la frase…";
+  $("estadoResultadoLSM").textContent = "Qwen está revisando la secuencia completa para corregir posibles detecciones extra.";
+  $("estadoResultadoLSM").className = "modal-lsm-estado is-loading";
+  $("btnCopiarResultado").disabled = true;
+  $("btnReproducirResultado").disabled = true;
+  ultimaFraseInterpretada = "";
+
+  try {
+    const respuesta = await fetch("/api/detener", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      cache: "no-store"
+    });
+
+    let datos;
+
+    try {
+      datos = await respuesta.json();
+    } catch (_) {
+      throw new Error("El servidor no devolvió una respuesta JSON válida.");
+    }
+
+    if (!respuesta.ok) {
+      throw new Error(datos.mensaje || "Error al detener la cámara.");
+    }
+
+    const senas = Array.isArray(datos.senas) ? datos.senas : [];
+    const frase = String(datos.frase || "").trim();
+
+    $("secuenciaResultadoLSM").textContent = senas.length
+      ? senas.join(" · ")
+      : "No se registraron señas durante esta sesión.";
+
+    $("secuenciaLimpiaResultadoLSM").textContent =
+      datos.secuencia_limpia || "No quedaron detecciones válidas para enviar a Qwen.";
+
+    if (frase) {
+      $("fraseResultadoLSM").textContent = frase;
+      ultimaFraseInterpretada = frase;
+      $("btnCopiarResultado").disabled = false;
+      $("btnReproducirResultado").disabled = false;
+
+      if (datos.qwen_ok) {
+        $("estadoResultadoLSM").textContent =
+          "Interpretación completada con Qwen3:4b.";
+        $("estadoResultadoLSM").className = "modal-lsm-estado is-success";
+
+        $("translation").textContent = frase;
+        $("confidence").textContent = "Resultado interpretado";
+        $("confidence-bar").style.width = "100%";
+        $("result-state").textContent = "Interpretación finalizada.";
+
+        agregarHistorial(frase, 0, "interpretacion");
+      } else {
+        $("estadoResultadoLSM").textContent =
+          datos.mensaje || "No se pudo completar la interpretación. Se muestra la secuencia detectada.";
+        $("estadoResultadoLSM").className = "modal-lsm-estado is-warning";
+        $("result-state").textContent =
+          "No se pudo interpretar; consulta la secuencia detectada.";
+      }
+    } else {
+      $("fraseResultadoLSM").textContent = senas.length
+        ? "No fue posible generar una frase."
+        : "No se detectaron señas para interpretar.";
+
+      $("estadoResultadoLSM").textContent =
+        datos.mensaje || "Comprueba que Ollama esté funcionando y que Qwen3:4b esté instalado.";
+      $("estadoResultadoLSM").className = "modal-lsm-estado is-warning";
+    }
+
+    if (senas.length) {
+      agregarHistorial(senas.join(" "), 0, "secuencia");
+    }
+
+  } catch (error) {
+    $("secuenciaResultadoLSM").textContent =
+      "No se pudo recuperar la secuencia.";
+    $("secuenciaLimpiaResultadoLSM").textContent =
+      "No se pudo limpiar la secuencia.";
+
+    $("fraseResultadoLSM").textContent =
+      "No fue posible obtener la interpretación.";
+
+    $("estadoResultadoLSM").textContent = error.message;
+    $("estadoResultadoLSM").className = "modal-lsm-estado is-warning";
+
+    $("result-state").textContent =
+      "La solicitud de interpretación falló.";
+
+    console.error("Error al detener o interpretar:", error);
+
+  } finally {
+    $("camera-image").removeAttribute("src");
+    $("camera-image").style.display = "none";
+    $("camera-placeholder").style.display = "flex";
+
+    $("camera-badge").textContent = "DETENIDA";
+    $("estado-camara").textContent = "Cámara detenida";
+
+    $("camera-box").classList.remove("is-live");
+    $("camera-dot").classList.remove("active-dot");
+
+    $("btn-iniciar").disabled = false;
+    $("btn-detener").disabled = true;
+
+    if (polling) {
+      clearInterval(polling);
+      polling = null;
+    }
+
+    solicitudDetencionEnCurso = false;
+  }
+}
+
+
+// ========================================
+// CONSULTAR ESTADO DEL RECONOCEDOR
+// ========================================
+
+async function actualizarEstado() {
+  try {
+    const respuesta = await fetch("/api/estado", {
+      cache: "no-store"
+    });
+
+    if (!respuesta.ok) {
+      throw new Error("No se pudo consultar el estado.");
+    }
+
+    const data = await respuesta.json();
+
+    // Compatibilidad con los nombres de las propiedades
+    // usados por distintas versiones de ReconocedorLSM.
+
+    const camaraActiva = Boolean(
+      data.camara_activa ?? data.activo ?? false
+    );
+
+    const prediccion =
+      data.prediccion ??
+      data.sena ??
+      "ESPERANDO SEÑA";
+
+    const confianza = Number(data.confianza ?? 0);
+
+    const error = data.error || "";
+
+    const estado =
+      data.estado ||
+      (camaraActiva ? "Reconociendo señas…" : "Cámara detenida");
+
+    $("estado-camara").textContent = estado;
+
+    $("camera-badge").textContent = error
+      ? "ERROR"
+      : camaraActiva
+        ? "ACTIVA"
+        : "DETENIDA";
+
+    $("camera-box").classList.toggle("is-live", camaraActiva);
+    $("camera-dot").classList.toggle("active-dot", camaraActiva);
+
+    if (error) {
+      $("result-state").textContent = error;
+      $("btn-iniciar").disabled = false;
+      return;
+    }
+
+    $("result-state").textContent = estado;
+
+    const esperando = [
+      "—",
+      "ESPERANDO SEÑA",
+      "ESPERANDO",
+      ""
+    ].includes(String(prediccion).toUpperCase());
+
+    if (!esperando) {
+      $("translation").textContent = prediccion;
+
+      const porcentaje = Math.max(
+        0,
+        Math.min(100, Math.round(confianza * 100))
+      );
+
+      $("confidence").textContent =
+        "Confianza: " + porcentaje + "%";
+
+      $("confidence-bar").style.width = porcentaje + "%";
+
+      if (
+        porcentaje >= 60 &&
+        String(prediccion).toUpperCase() !== "INCIERTO" &&
+        prediccion !== ultimaGuardada
+      ) {
+        agregarHistorial(prediccion, porcentaje, "prediccion");
+        ultimaGuardada = prediccion;
+      }
+    } else {
+      $("translation").textContent = "Esperando una seña…";
+      $("confidence").textContent = "Confianza: —";
+      $("confidence-bar").style.width = "0%";
+      ultimaGuardada = "";
+    }
+
+    $("btn-iniciar").disabled = camaraActiva;
+    $("btn-detener").disabled = !camaraActiva;
+
+  } catch (error) {
+    $("estado-camara").textContent = "No se pudo consultar el estado.";
+    console.error("Error consultando el estado:", error);
+  }
+}
+
+
+// ========================================
+// MODAL DE INTERPRETACIÓN
+// ========================================
+
+function abrirModalLSM() {
+  const modal = $("modalResultadoLSM");
+
+  modal.classList.add("visible");
+  modal.setAttribute("aria-hidden", "false");
+
+  $("btnCerrarResultado").focus();
+}
+
+function cerrarModalLSM() {
+  const modal = $("modalResultadoLSM");
+
+  modal.classList.remove("visible");
+  modal.setAttribute("aria-hidden", "true");
+}
+
+// Cerrar el modal al hacer clic fuera del contenido.
+
+$("modalResultadoLSM").addEventListener("click", event => {
+  if (event.target === $("modalResultadoLSM")) {
+    cerrarModalLSM();
+  }
+});
+
+// Cerrar con Escape.
+
+document.addEventListener("keydown", event => {
+  if (
+    event.key === "Escape" &&
+    $("modalResultadoLSM").classList.contains("visible")
+  ) {
+    cerrarModalLSM();
+  }
+});
+
+async function copiarFraseLSM() {
+  if (!ultimaFraseInterpretada) return;
+
+  try {
+    await navigator.clipboard.writeText(ultimaFraseInterpretada);
+
+    $("estadoResultadoLSM").textContent =
+      "Frase copiada al portapapeles.";
+  } catch (_) {
+    $("estadoResultadoLSM").textContent =
+      "No se pudo copiar automáticamente. Selecciona y copia la frase manualmente.";
+  }
+}
+
+
+// ========================================
+// HISTORIAL LOCAL
+// ========================================
+
+function agregarHistorial(texto, confianza, tipo = "prediccion") {
+  const entrada = {
+    texto: String(texto),
+    confianza: Number(confianza) || 0,
+    tipo,
+    fecha: new Date().toLocaleString("es-MX")
+  };
+
+  // Evitar entradas idénticas consecutivas del mismo tipo.
+
+  const anterior = historial[0];
+
+  if (
+    anterior &&
+    anterior.texto === entrada.texto &&
+    anterior.tipo === entrada.tipo
+  ) {
+    return;
+  }
+
+  historial.unshift(entrada);
+  historial = historial.slice(0, 100);
+
+  try {
+    localStorage.setItem("lsmHistorial", JSON.stringify(historial));
+  } catch (error) {
+    console.error("No se pudo guardar el historial:", error);
+  }
+
+  if ($("pagina-historial").classList.contains("active")) {
+    renderizarHistorial();
+  }
+}
+
+function renderizarHistorial() {
+  const contenedor = $("history-list");
+
+  if (!historial.length) {
+    contenedor.innerHTML = `
+      <div class="empty-history">
+        <span>◷</span>
+        <strong>Aún no hay reconocimientos</strong>
+        <p>Las señas reconocidas aparecerán aquí.</p>
+      </div>
+    `;
+    return;
+  }
+
+  contenedor.innerHTML = historial.map(item => {
+    const tipo = item.tipo || "prediccion";
+
+    const etiqueta = tipo === "interpretacion"
+      ? "Interpretación de Qwen"
+      : tipo === "secuencia"
+        ? "Secuencia de señas"
+        : `${Number(item.confianza) || 0}% confianza`;
+
+    return `
+      <div class="history-item">
+        <div>
+          <strong>${escapar(item.texto)}</strong>
+          <small>${escapar(item.fecha || "")}</small>
+        </div>
+        <span>${escapar(etiqueta)}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function limpiarHistorial() {
+  if (!confirm("¿Seguro que quieres borrar el historial local?")) {
+    return;
+  }
+
+  historial = [];
+  localStorage.removeItem("lsmHistorial");
+  renderizarHistorial();
+}
+
+function escapar(valor) {
+  return String(valor).replace(/[&<>"']/g, caracter => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[caracter]);
+}
+
+
+// ========================================
+// REPRODUCIR FRASES CON VIDEOS DE SEÑAS
+// ========================================
+
+$("phrase-form").addEventListener("submit", event => {
+  event.preventDefault();
+  reproducirFraseLSM($("phrase-input").value);
+});
+
+$("phrase-video").addEventListener("ended", () => {
+  avanzarVideoFrase(Number($("phrase-video").dataset.version));
+});
+
+$("phrase-video").addEventListener("error", () => {
+  if (indiceVideoFrase < 0 || indiceVideoFrase >= colaVideosFrase.length) {
+    return;
+  }
+
+  $("phrase-status").textContent =
+    `No se pudo cargar el video de «${colaVideosFrase[indiceVideoFrase].palabra}».`;
+});
+
+$("btn-detener-frase").addEventListener("click", detenerReproduccionFrase);
+
+async function reproducirFraseInterpretada() {
+  if (!ultimaFraseInterpretada) return;
+
+  const frase = ultimaFraseInterpretada;
+  cerrarModalLSM();
+  $("phrase-input").value = frase;
+  $("phrase-player").scrollIntoView({ behavior: "smooth", block: "center" });
+  await reproducirFraseLSM(frase);
+}
+
+async function reproducirFraseLSM(frase) {
+  const versionSolicitud = ++solicitudReproduccionFrase;
+  const video = $("phrase-video");
+  const boton = $("btn-reproducir-frase");
+  const playerArea = $("phrase-player-area");
+
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  colaVideosFrase = [];
+  indiceVideoFrase = -1;
+  playerArea.hidden = true;
+  $("phrase-status").textContent = "Buscando videos para la frase…";
+  $("phrase-missing").hidden = true;
+  boton.disabled = true;
+
+  try {
+    const respuesta = await fetch("/api/reproducir-frase", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ frase }),
+      cache: "no-store"
+    });
+
+    const datos = await respuesta.json();
+    if (!respuesta.ok || !datos.ok) {
+      throw new Error(datos.mensaje || "No se pudo preparar la reproducción.");
+    }
+
+    if (versionSolicitud !== solicitudReproduccionFrase) return;
+
+    colaVideosFrase = Array.isArray(datos.videos) ? datos.videos : [];
+    indiceVideoFrase = -1;
+
+    if (!colaVideosFrase.length) {
+      const noEncontradas = Array.isArray(datos.no_encontradas)
+        ? datos.no_encontradas
+        : [];
+      $("phrase-status").textContent = noEncontradas.length
+        ? `No hay videos disponibles para: ${noEncontradas.join(", ")}.`
+        : "No se encontraron videos para reproducir.";
+      return;
+    }
+
+    playerArea.hidden = false;
+    const noEncontradas = Array.isArray(datos.no_encontradas)
+      ? datos.no_encontradas
+      : [];
+    $("phrase-missing").hidden = !noEncontradas.length;
+    $("phrase-missing").textContent = noEncontradas.length
+      ? `Sin video para: ${noEncontradas.join(", ")}.`
+      : "";
+
+    await avanzarVideoFrase(versionSolicitud);
+  } catch (error) {
+    if (versionSolicitud !== solicitudReproduccionFrase) return;
+    $("phrase-status").textContent = error.message;
+    console.error("Error al preparar la reproducción de la frase:", error);
+  } finally {
+    if (versionSolicitud === solicitudReproduccionFrase) {
+      boton.disabled = false;
+    }
+  }
+}
+
+async function avanzarVideoFrase(versionSolicitud) {
+  if (versionSolicitud !== solicitudReproduccionFrase) return;
+
+  indiceVideoFrase += 1;
+  if (indiceVideoFrase >= colaVideosFrase.length) {
+    $("phrase-current-word").textContent = "Frase completa";
+    $("phrase-progress").textContent = "";
+    $("phrase-status").textContent = "Terminó la reproducción de la frase.";
+    return;
+  }
+
+  const actual = colaVideosFrase[indiceVideoFrase];
+  const video = $("phrase-video");
+  $("phrase-current-word").textContent = actual.palabra;
+  $("phrase-progress").textContent =
+    `Seña ${indiceVideoFrase + 1} de ${colaVideosFrase.length}`;
+  $("phrase-status").textContent = "Reproduciendo la frase…";
+  video.dataset.version = String(versionSolicitud);
+  video.src = actual.url;
+  video.load();
+
+  try {
+    await video.play();
+  } catch (error) {
+    if (versionSolicitud !== solicitudReproduccionFrase) return;
+    $("phrase-status").textContent =
+      "Pulsa reproducir en el video para continuar.";
+    console.error("El navegador no pudo iniciar el video automáticamente:", error);
+  }
+}
+
+function detenerReproduccionFrase() {
+  solicitudReproduccionFrase += 1;
+  colaVideosFrase = [];
+  indiceVideoFrase = -1;
+
+  const video = $("phrase-video");
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+
+  $("phrase-player-area").hidden = true;
+  $("phrase-status").textContent = "Reproducción detenida.";
+}
+
+
+// ========================================
+// INICIALIZACIÓN
+// ========================================
+
+renderizarHistorial();
+</script>
+</body>
+</html>
