@@ -78,8 +78,7 @@ Consulta [RECURSOS.md](RECURSOS.md) y [ENTRENAMIENTO.md](ENTRENAMIENTO.md). Como
 - La traducción de frases puede ser incompleta.
 - El vocabulario visual depende de los videos disponibles.
 - Qwen puede alterar, omitir o interpretar incorrectamente partes del mensaje.
-- Las rutas absolutas o cambios en la estructura de carpetas pueden provocar errores.
-- La conversión de movimientos a JSON no forma parte de las funciones terminadas.
+- Las rutas absolutas o cambios en la estructura de carpetas pueden provocar errores. 
 
 Más detalles en [LIMITACIONES.md](LIMITACIONES.md).
 
